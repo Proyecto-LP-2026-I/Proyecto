@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso al Sistema - Control de Horarios</title>
+    <style>
+        /* Estilos Base Estilo Boceto */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        :root {
+            /* Mantenemos las variables pero agregamos transparencia a la tarjeta para que se note el fondo */
+            --bg-card: rgba(255, 255, 255, 0.92);
+            --text-main: #1a202c;
+            --text-muted: #718096;
+            --border-color: #000000;
+            --input-bg: #ffffff;
+        }
+
+        /* Variables para el Modo Oscuro adaptado al fondo */
+        [data-theme="dark"] {
+            --bg-card: rgba(45, 55, 72, 0.92);
+            --text-main: #f7fafc;
+            --text-muted: #a0aec0;
+            --border-color: #ffffff;
+            --input-bg: #4a5568;
+        }
+
+        body { 
+            /* Imagen del salón como fondo de pantalla completo */
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('/static/imagen.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+        
+        /* Contenedor de Dos Columnas con efecto Blur de cristal moderno */
+        .split-container { 
+            display: flex; 
+            width: 100%; 
+            max-width: 850px; 
+            background: var(--bg-card); 
+            backdrop-filter: blur(8px); /* Desenfoque de fondo detrás de la tarjeta */
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 12px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3); 
+            overflow: hidden;
+            min-height: 480px;
+            transition: background 0.3s ease;
+        }
+
+        /* COLUMNA IZQUIERDA: LOGO Y FRASE */
+        .left-side {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(0,123,255,0.05) 0%, rgba(0,0,0,0) 100%);
+            border-right: 1px solid var(--text-muted);
+            text-align: center;
+        }
+
+        .logo-placeholder {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 25px;
+            color: #007bff;
+        }
+
+        .phrase {
+            font-size: 20px;
+            font-style: italic;
+            color: var(--text-main);
+            font-weight: 500;
+            max-width: 280px;
+            line-height: 1.4;
+        }
+
+        /* COLUMNA DERECHA: FORMULARIO ENCUADRADO */
+        .right-side {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Recuadro Interior */
+        .notebook-box {
+            border: 2px solid var(--border-color);
+            padding: 30px 25px;
+            border-radius: 8px;
+            position: relative;
+            background: transparent;
+        }
+
+        /* Switch de Modo Claro / Oscuro */
+        .theme-toggle {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Pestañas Entrar / Registrar */
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--text-muted);
+            padding-bottom: 8px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 8px;
+            transition: color 0.2s;
+        }
+
+        .tab-btn.active {
+            color: #007bff;
+            border-bottom: 2px solid #007bff;
+        }
+
+        /* Formularios internos */
+        .form-panel {
+            display: none;
+        }
+        .form-panel.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--text-muted);
+            border-radius: 6px;
+            font-size: 15px;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+        }
+
+        /* Enlace de recuperación */
+        .forgot-password {
+            display: block;
+            text-align: right;
+            font-size: 13px;
+            color: #007bff;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        /* Botón Entrar / Registrar */
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-submit:hover {
+            background-color: #0056b3;
+        }
+
+        /* Mensajes de Alerta de Flask */
+        .messages {
+            margin-bottom: 15px;
+        }
+        .alert {
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            text-align: center;
+        }
+        .alert-error { background-color: #fff5f5; color: #c53030; }
+        .alert-success { background-color: #f0fff4; color: #22543d; }
+
+        /* Responsivo para teléfonos */
+        @media (max-width: 768px) {
+            .split-container { flex-direction: column; }
+            .left-side { border-right: none; border-bottom: 1px solid var(--text-muted); padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="split-container">
+    
+    <div class="left-side">
+           <img src="/static/logo.png" alt="Logo del Colegio" style="width: 80%; height: 80%; object-fit: contain;">
+        <div class="phrase">“Excelencia educativa abierta al pueblo.”</div>
+    </div>
+
+    <div class="right-side">
+        
+        <div class="notebook-box">
+            <button class="theme-toggle" id="themeBtn" title="Cambiar Tema">🌑</button>
+
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="switchTab('login-panel', this)">Entrar</button>
+                <button class="tab-btn" onclick="switchTab('register-panel', this)">Registrar (Estudiante)</button>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div class="messages">
+                  {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <div id="login-panel" class="form-panel active">
+                <form action="/login" method="POST">
+                    <div class="form-group">
+                        <label>Usuario:</label>
+                        <input type="text" name="usuario" placeholder="Ingresa tu usuario" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Contraseña:</label>
+                        <input type="password" name="password" placeholder="••••••••" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Rol del Usuario:</label>
+                        <select name="rol" required>
+                            <option value="coordinador">Coordinador</option>
+                            <option value="profesor">Profesor</option>
+                            <option value="estudiante">Estudiante</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">entrar</button>
+                </form>
+            </div>
+
+            <div id="register-panel" class="form-panel">
+                <form action="/registrar-estudiante" method="POST">
+                    <div class="form-group">
+                        <label>Elige tu Usuario:</label>
+                        <input type="text" name="nuevo_usuario" placeholder="Ej: pedro.perez" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Contraseña:</label>
+                        <input type="password" name="nuevo_password" placeholder="Mínimo 4 caracteres" required>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit" style="background-color: #17a2b8;">Registrar Cuenta</button>
+                </form>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function switchTab(panelId, button) {
+        document.querySelectorAll('.form-panel').forEach(panel => panel.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        
+        document.getElementById(panelId).classList.add('active');
+        button.classList.add('active');
+    }
+
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        if (currentTheme === 'dark') {
+            document.documentElement.removeAttribute('data-theme');
+            themeBtn.textContent = '🌑';
+        } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            themeBtn.textContent = '☀️';
+        }
+    });
+</script>
+
+</body>
+</html>

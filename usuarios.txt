@@ -1,0 +1,3 @@
+admin|eb52fc9a4b3a81a2000a9e774d5aa515|coordinador|admin@unefa.edu|0
+carlos|70cf5c0095d91b8f2b9798700651df25|profesor|carlos@unefa.edu|0
+vielmar|5d48dc9e5cbccd186f83fc4c2492ec24|estudiante|vielmarfarfan11@gmail.com|1

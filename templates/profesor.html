@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universidad Nacional - Portal del Docente</title>
+    <style>
+        /* VARIABLES PARA MODO CLARO / OSCURO (IDÉNTICO A ESTUDIANTE) */
+        :root {
+            --bg-body: #f0f4f8;
+            --bg-card: white;
+            --text-main: #2d3748;
+            --text-title: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --border-inline: #f1f5f9;
+            --bg-hover: #f8fafc;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #cbd5e1;
+            --text-title: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --border-inline: #334155;
+            --bg-hover: #1e293b;
+        }
+
+        /* ESTILOS BASE Y CONFIGURACIÓN DE COLORES INTERFAZ PRESTIGIO */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-body); color: var(--text-main); display: flex; min-height: 100vh; overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
+
+        /* BARRA LATERAL IZQUIERDA */
+        .sidebar { width: 240px; background: linear-gradient(180deg, #1e40af 0%, #1e3a8a 100%); color: white; padding: 25px 0; display: flex; flex-direction: column; flex-shrink: 0; }
+        .logo-section { display: flex; align-items: center; gap: 10px; padding: 0 25px 30px 25px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .logo-icon { width: 35px; height: 35px; background: #eab308; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #1e3a8a; font-size: 18px; }
+        .logo-text { font-weight: 700; font-size: 16px; letter-spacing: 0.5px; }
+        
+        .nav-menu { list-style: none; padding: 25px 0; flex-grow: 1; }
+        .nav-item a { display: flex; align-items: center; gap: 12px; padding: 14px 25px; color: rgba(255,255,255,0.75); text-decoration: none; font-size: 14px; font-weight: 500; border-left: 4px solid transparent; transition: all 0.2s ease; cursor: pointer; }
+        .nav-item:hover a, .nav-item.active a { color: white; background: rgba(255,255,255,0.08); border-left-color: #eab308; }
+        
+        .sidebar-footer { padding: 0 20px; }
+        .btn-logout { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px; background: rgba(220, 38, 38, 0.2); border: 1px solid rgba(220, 38, 38, 0.4); color: #fca5a5; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; transition: background 0.2s; }
+        .btn-logout:hover { background: #dc2626; color: white; }
+
+        /* CONTENEDOR DE CONTENIDO PRINCIPAL */
+        .main-content { flex-grow: 1; display: flex; flex-direction: column; min-width: 0; }
+        
+        /* Barra superior de Perfil */
+        .top-bar { background: var(--bg-card); height: 70px; display: flex; justify-content: space-between; align-items: center; padding: 0 40px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border-bottom: 1px solid var(--border-color); }
+        .page-title { font-size: 18px; font-weight: 600; color: var(--text-title); }
+        .user-profile { display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 38px; height: 38px; background: #fee2e2; color: #dc2626; font-weight: 600; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .user-meta { font-size: 13px; text-align: right; }
+        .user-name { font-weight: 600; color: var(--text-title); display: block; }
+        .user-role { color: var(--text-muted); font-size: 11px; }
+
+        /* Espacio de trabajo central dinámico */
+        .workspace { padding: 40px; overflow-y: auto; flex-grow: 1; }
+        .tab-section { display: none; }
+        .tab-section.active { display: block; }
+
+        /* CONTENEDOR MODULAR DOS COLUMNAR */
+        .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+        .content-card { background: var(--bg-card); border-radius: 14px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03); padding: 25px; margin-bottom: 30px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-inline); }
+        .card-title { font-size: 15px; font-weight: 600; color: var(--text-title); display: flex; align-items: center; gap: 8px; }
+
+        /* DISEÑO DE TABLAS PRESTIGIO */
+        .table-responsive { width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid var(--border-color); }
+        .data-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .data-table th { background-color: var(--bg-hover); color: var(--text-muted); font-weight: 600; font-size: 12px; padding: 14px 18px; text-transform: uppercase; border-bottom: 2px solid var(--border-color); }
+        .data-table td { padding: 14px 18px; font-size: 13.5px; color: var(--text-main); border-bottom: 1px solid var(--border-inline); vertical-align: top; }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover td { background-color: var(--bg-hover); }
+
+        .clase-badge { background: #eff6ff; border: 1px solid #bfdbfe; padding: 6px 10px; border-radius: 6px; color: #1e40af; font-size: 11px; font-weight: 500; line-height: 1.4; }
+        .clase-aula { display: block; color: #1e3a8a; font-size: 10px; font-weight: 600; margin-top: 3px; }
+
+        /* FORMULARIOS Y ENTRADAS */
+        .input-select, .input-textarea, .input-field { width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main); border-radius: 6px; font-size: 13px; margin-top: 5px; margin-bottom: 12px; }
+        .input-field:focus, .input-select:focus, .input-textarea:focus { outline: none; border-color: #2563eb; }
+        
+        .flex-inputs { display: flex; gap: 10px; }
+        .form-group-sub { flex: 1; }
+        .form-group-sub label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+
+        /* BOTONES DE ACCIÓN */
+        .btn-primary { background: #2563eb; color: white; padding: 9px 16px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-success { background: #10b981; color: white; padding: 9px 16px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+        .btn-success:hover { background: #059669; }
+
+        /* ITEMS DE ASIGNACIONES */
+        .eval-row { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; border: 1px solid var(--border-color); }
+        .eval-tarea { background-color: #f0fdfa; border-left: 4px solid #0d9488; color: #115e59; }
+        .eval-examen { background-color: #fff7ed; border-left: 4px solid #ea580c; color: #9a3412; }
+        .eval-date { background: #e2e8f0; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; color: #334155; }
+
+        /* BANDEJA DE ENTRADA / COMUNICACIÓN */
+        .inbox-container { max-height: 220px; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+        .inbox-msg { padding: 10px 14px; background: var(--bg-hover); border: 1px solid var(--border-color); border-radius: 8px; font-size: 12px; }
+        .inbox-sender { color: #2563eb; font-weight: 600; display: block; margin-bottom: 2px; }
+        .inbox-text { color: var(--text-main); }
+
+        /* BOTÓN FLOTANTE TEMA CLARO/OSCURO */
+        .theme-toggle-btn { position: fixed; bottom: 25px; right: 25px; width: 48px; height: 48px; background: #1e40af; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.15); z-index: 999; font-size: 18px; transition: transform 0.2s; }
+        .theme-toggle-btn:hover { transform: scale(1.05); background: #1e3a8a; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo-section">
+            <div class="logo-icon">
+                <img src="/static/logo.png" alt="Logo UNEFA" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+            <span class="logo-text">UNEFA</span>
+        </div>
+        
+        <nav class="nav-menu">
+            <ul>
+                <li id="li-dashboard" class="nav-item active"><a onclick="cambiarSeccion('dashboard')"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg> Vista General</a></li>
+                <li id="li-evaluaciones" class="nav-item"><a onclick="cambiarSeccion('evaluaciones')"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg> Evaluaciones y Notas</a></li>
+                <li id="li-propuestas" class="nav-item"><a onclick="cambiarSeccion('propuestas')"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg> Propuesta Horarios</a></li>
+             <div class="sidebar-footer">
+                <a href="/logout" class="btn-logout">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    Cerrar Sesión
+                </a>
+            </div>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <div class="page-title" id="dinamic-title">Panel de Control Docente</div>
+            <div class="user-profile">
+                <div class="user-meta">
+                    <span class="user-name">Prof. {{ session['usuario'] | capitalize }}</span>
+                    <span class="user-role">Cuerpo de Docentes</span>
+                </div>
+                <div class="avatar">{{ session['usuario'][0] | upper }}</div>
+            </div>
+        </header>
+
+        <div class="workspace">
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                {% for message in messages %}
+                  <div style="padding:10px; background:#d1fae5; color:#065f46; border-radius:8px; margin-bottom:15px; font-size:13px; border:1px solid #a7f3d0;">
+                    {{ message }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <div id="sec-dashboard" class="tab-section active">
+                <div class="dashboard-grid">
+                    <div>
+                        <div class="content-card">
+                            <div class="card-header">
+                                <span class="card-title">📅 Mi Horario Asignado Período Actual</span>
+                                <a href="/descargar-horario" class="btn-primary" style="text-decoration:none; font-size:11px;">📥 Descargar PDF</a>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Horas</th>
+                                            <th>Lunes</th>
+                                            <th>Martes</th>
+                                            <th>Miércoles</th>
+                                            <th>Jueves</th>
+                                            <th>Viernes</th>
+                                            <th>Sábado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for bloque in bloques_horas %}
+                                        <tr>
+                                            <td><strong>{{ bloque }}</strong></td>
+                                            {% for dia in ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'] %}
+                                            <td>
+                                                {% if matriz_horaria[bloque][dia] %}
+                                                    <div class="clase-badge">
+                                                        <strong>{{ matriz_horaria[bloque][dia]['materia'] }}</strong>
+                                                        <span class="clase-aula">🏫 {{ matriz_horaria[bloque][dia]['aula'] }}</span>
+                                                    </div>
+                                                {% endif %}
+                                            </td>
+                                            {% endfor %}
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="content-card">
+                            <div class="card-header"><span class="card-title">✉ Mensajería Institucional</span></div>
+                            <form action="/enviar-mensaje" method="POST">
+                                <label style="font-size:12px; font-weight:600;">Destinatario (Estudiante / Coordinador):</label>
+                                <select name="destinatario" class="input-select" required>
+                                    <option value="coordinador">Coordinador de Carrera</option>
+                                    {% for est in estudiantes_unicos %}
+                                        <option value="{{ est }}">{{ est | capitalize }} (Estudiante)</option>
+                                    {% endfor %}
+                                </select>
+                                <label style="font-size:12px; font-weight:600;">Mensaje:</label>
+                                <textarea name="mensaje" rows="2" class="input-textarea" required placeholder="Escribir directriz o respuesta..."></textarea>
+                                <button type="submit" class="btn-primary" style="width: 100%;">Enviar Mensaje</button>
+                            </form>
+
+                            <h4 style="font-size:13px; margin-top:20px; font-weight:600; color:var(--text-title);">📥 Mensajes Recibidos</h4>
+                            <div class="inbox-container">
+                                {% if mensajes_buzon %}
+                                    {% for m in mensajes_buzon %}
+                                        <div class="inbox-msg" style="position: relative; border-left: 4px solid #2563eb;">
+                                            <div onclick="toggleMsg('msg-{{ m.idx }}')" style="cursor:pointer;">
+                                                <span class="inbox-sender">De: {{ m.remitente|capitalize }} <small style="color:var(--text-muted); float:right; margin-right:50px;">{{ m.fecha }}</small></span>
+                                                <span id="header-{{ m.idx }}" class="inbox-text" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 80%;">{{ m.mensaje }}</span>
+                                            </div>
+                                            <div id="msg-{{ m.idx }}" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-color); color:var(--text-main); font-size:13px;">
+                                                {{ m.mensaje }}
+                                            </div>
+                                            <a href="/borrar-mensaje/{{ m.idx }}" style="position: absolute; top: 5px; right: 10px; color: #ef4444; text-decoration: none; font-weight: bold; font-size: 10px;">[Borrar]</a>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <p style="font-size:11px; color:var(--text-muted); padding:5px;">Bandeja vacía.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sec-evaluaciones" class="tab-section">
+                <div class="dashboard-grid">
+                    <div>
+                        <div class="content-card">
+                            <div class="card-header"><span class="card-title">🔔 Publicar Tarea / Examen Próximo</span></div>
+                            <form action="/crear-evaluacion" method="POST">
+                                <label style="font-size:12px; font-weight:600;">Materia Relacionada:</label>
+                                <select name="codigo_materia" class="input-select" required>
+                                    {% for mat in materias %}
+                                        <option value="{{ mat.codigo }}">{{ mat.materia }}</option>
+                                    {% endfor %}
+                                </select>
+
+                                <label style="font-size:12px; font-weight:600;">Tipo de Asignación:</label>
+                                <select name="tipo" class="input-select">
+                                    <option value="Tarea">Tarea / Proyecto</option>
+                                    <option value="Examen">Examen Parcial</option>
+                                </select>
+
+                                <label style="font-size:12px; font-weight:600;">Fecha de Entrega/Ejecución:</label>
+                                <input type="date" name="fecha" class="input-field" required>
+
+                                <label style="font-size:12px; font-weight:600;">Descripción detallada:</label>
+                                <textarea name="descripcion" rows="3" class="input-textarea" required placeholder="Ej: Resolver guía práctica de matrices y enviar vía pdf..."></textarea>
+
+                                <button type="submit" class="btn-primary" style="width: 100%;">Publicar en Portal Estudiantil</button>
+                            </form>
+                        </div>
+
+                        <div class="content-card">
+                            <div class="card-header">
+                                <span class="card-title">✍ Asentamiento de Calificaciones (4 Cortes)</span>
+                            </div>
+                            <form action="/asignar-nota" method="POST">
+                                <div class="flex-inputs">
+                                    <div class="form-group-sub" style="flex:2;">
+                                        <label>Seleccionar Inscripción (Estudiante - Materia):</label>
+                                        <select name="inscripcion" class="input-select" required>
+                                            {% for alu in alumnos %}
+                                                {% set mat_info = none %}
+                                                {% for m in materias %}
+                                                    {% if m.codigo == alu.codigo_materia %}
+                                                        {% set mat_info = m %}
+                                                    {% endif %}
+                                                {% endfor %}
+                                                <option value="{{ alu.estudiante }}|{{ alu.codigo_materia }}">{{ alu.estudiante | capitalize }} - {{ mat_info.materia if mat_info else alu.codigo_materia }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex-inputs" style="margin-top: 5px;">
+                                    <div class="form-group-sub">
+                                        <label>Corte 1 (25%)</label>
+                                        <input type="number" name="c1" class="input-field" min="0" max="20" value="0" required>
+                                    </div>
+                                    <div class="form-group-sub">
+                                        <label>Corte 2 (25%)</label>
+                                        <input type="number" name="c2" class="input-field" min="0" max="20" value="0" required>
+                                    </div>
+                                    <div class="form-group-sub">
+                                        <label>Corte 3 (25%)</label>
+                                        <input type="number" name="c3" class="input-field" min="0" max="20" value="0" required>
+                                    </div>
+                                    <div class="form-group-sub">
+                                        <label>Corte 4 (25%)</label>
+                                        <input type="number" name="c4" class="input-field" min="0" max="20" value="0" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn-success" style="width: 100%; margin-top: 5px;">Asentar Notas Continuas</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="content-card">
+                            <div class="card-header"><span class="card-title">📋 Historial Publicado</span></div>
+                            {% if evaluaciones %}
+                                {% for e in evaluaciones %}
+                                    <div class="eval-row {% if e.tipo == 'Examen' %}eval-examen{% else %}eval-tarea{% endif %}">
+                                        <div>
+                                            <strong>{{ e.tipo }}</strong> - <small>{{ e.codigo }}</small><br>
+                                            <span style="font-size:11px;">{{ e.descripcion }}</span>
+                                        </div>
+                                        <span class="eval-date">{{ e.fecha }}</span>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p style="font-size:12px; color:var(--text-muted);">No has publicado evaluaciones para este ciclo.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sec-propuestas" class="tab-section">
+                <div class="content-card">
+                    <div class="card-header">
+                        <span class="card-title">📝 Planificación y Propuestas de Horarios</span>
+                    </div>
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px;">
+                        Diseña tu propuesta horaria base para el próximo bloque académico. Esta solicitud se reenvía al **Coordinador del Departamento de Control de Estudios** para su validación y posterior carga.
+                    </p>
+                    <form action="/enviar-propuesta-horario" method="POST">
+                        <div class="flex-inputs">
+                            <div class="form-group-sub">
+                                <label>Selecciona tu Materia:</label>
+                                <select name="materia_propuesta" class="input-select" required>
+                                    {% for cat in mis_catedras %}
+                                        <option value="{{ cat }}">{{ cat }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group-sub">
+                                <label>Día de la Semana:</label>
+                                <select name="dia_propuesta" class="input-select" required>
+                                    <option value="Lunes">Lunes</option>
+                                    <option value="Martes">Martes</option>
+                                    <option value="Miércoles">Miércoles</option>
+                                    <option value="Jueves">Jueves</option>
+                                    <option value="Viernes">Viernes</option>
+                                    <option value="Sábado">Sábado</option>
+                                </select>
+                            </div>
+                            <div class="form-group-sub">
+                                <label>Bloque / Hora Sugerida:</label>
+                                <select name="bloque_propuesta" class="input-select" required>
+                                    {% for bloque in bloques_horas %}
+                                        <option value="{{ bloque }}">{{ bloque }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <label style="font-size:12px; font-weight:600; margin-top:5px; display:block;">Aula Solicitada / Justificación técnica:</label>
+                        <textarea name="justificacion_propuesta" rows="2" class="input-textarea" placeholder="Ej: Laboratorio LAB-03 por uso de software especializado..." required></textarea>
+                        
+                        <button type="submit" class="btn-success">Enviar Propuesta a Coordinación</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <button class="theme-toggle-btn" onclick="toggleTheme()" title="Cambiar Tema">🌓</button>
+
+    <script>
+        function toggleMsg(id) {
+            const el = document.getElementById(id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function cambiarSeccion(targetId) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-menu li').forEach(li => li.classList.remove('active'));
+
+            document.getElementById('sec-' + targetId).classList.add('active');
+            document.getElementById('li-' + targetId).classList.add('active');
+
+            const titulos = {
+                'dashboard': 'Panel de Control Docente',
+                'evaluaciones': 'Gestión y Publicación de Evaluaciones',
+                'propuestas': 'Propuestas de Carga Horaria'
+            };
+            document.getElementById('dinamic-title').innerText = titulos[targetId];
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                body.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+            }
+        });
+    </script>
+</body>
+</html>

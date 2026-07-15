@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universidad Nacional - Portal del Estudiante</title>
+    <style>
+        /* VARIABLES PARA MODO CLARO / OSCURO */
+        :root {
+            --bg-body: #f0f4f8;
+            --bg-card: white;
+            --text-main: #2d3748;
+            --text-title: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --border-inline: #f1f5f9;
+            --bg-hover: #f8fafc;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #cbd5e1;
+            --text-title: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --border-inline: #334155;
+            --bg-hover: #1e293b;
+        }
+
+        /* ESTILOS BASE Y CONFIGURACIÓN DE COLORES INTERFAZ PRESTIGIO */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-body); color: var(--text-main); display: flex; min-height: 100vh; overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
+
+        /* BARRA LATERAL IZQUIERDA (Sidebar Nav) */
+        .sidebar { width: 240px; background: linear-gradient(180deg, #1e40af 0%, #1e3a8a 100%); color: white; padding: 25px 0; display: flex; flex-direction: column; flex-shrink: 0; }
+        .logo-section { display: flex; align-items: center; gap: 10px; padding: 0 25px 30px 25px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .logo-icon { width: 35px; height: 35px; background: #eab308; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #1e3a8a; font-size: 18px; }
+        .logo-text { font-weight: 700; font-size: 16px; letter-spacing: 0.5px; }
+        
+        .nav-menu { list-style: none; padding: 25px 0; flex-grow: 1; }
+        .nav-item a { display: flex; align-items: center; gap: 12px; padding: 14px 25px; color: rgba(255,255,255,0.75); text-decoration: none; font-size: 14px; font-weight: 500; border-left: 4px solid transparent; transition: all 0.2s ease; cursor: pointer; }
+        .nav-item:hover a, .nav-item.active a { color: white; background: rgba(255,255,255,0.08); border-left-color: #eab308; }
+        
+        .sidebar-footer { padding: 0 20px; }
+        .btn-logout { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px; background: rgba(220, 38, 38, 0.2); border: 1px solid rgba(220, 38, 38, 0.4); color: #fca5a5; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; transition: background 0.2s; }
+        .btn-logout:hover { background: #dc2626; color: white; }
+
+        /* CONTENEDOR DE CONTENIDO PRINCIPAL */
+        .main-content { flex-grow: 1; display: flex; flex-direction: column; min-width: 0; }
+        
+        /* Barra superior de Perfil */
+        .top-bar { background: var(--bg-card); height: 70px; display: flex; justify-content: space-between; align-items: center; padding: 0 40px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border-bottom: 1px solid var(--border-color); }
+        .page-title { font-size: 18px; font-weight: 600; color: var(--text-title); }
+        .user-profile { display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 38px; height: 38px; background: #dbeafe; color: #2563eb; font-weight: 600; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .user-meta { font-size: 13px; text-align: right; }
+        .user-name { font-weight: 600; color: var(--text-title); display: block; }
+        .user-role { color: var(--text-muted); font-size: 11px; }
+
+        /* Espacio de trabajo central dinámico */
+        .workspace { padding: 40px; overflow-y: auto; flex-grow: 1; }
+        .tab-section { display: none; }
+        .tab-section.active { display: block; }
+
+        /* CUADROS RESUMEN (KPI Cards) */
+        .kpi-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px; margin-bottom: 35px; }
+        .kpi-card { background: var(--bg-card); border-radius: 12px; padding: 22px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03), 0 2px 4px -1px rgba(0,0,0,0.02); border: 1px solid var(--border-color); cursor: pointer; transition: transform 0.2s; }
+        .kpi-card:hover { transform: translateY(-2px); }
+        .kpi-title { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .kpi-value { font-size: 24px; font-weight: 700; color: var(--text-title); margin-top: 5px; }
+        .kpi-icon-box { width: 45px; height: 45px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+        .bg-blue-light { background: #eff6ff; color: #2563eb; }
+        .bg-amber-light { background: #fffbeb; color: #d97706; }
+        .bg-emerald-light { background: #ecfdf5; color: #059669; }
+
+        /* CONTENEDOR MODULAR DOS COLUMNAR */
+        .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+        .content-card { background: var(--bg-card); border-radius: 14px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03); padding: 25px; margin-bottom: 30px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-inline); }
+        .card-title { font-size: 15px; font-weight: 600; color: var(--text-title); display: flex; align-items: center; gap: 8px; }
+
+        /* DISEÑO DE TABLAS PRESTIGIO */
+        .table-responsive { width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid var(--border-color); }
+        .data-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .data-table th { background-color: var(--bg-hover); color: var(--text-muted); font-weight: 600; font-size: 12px; padding: 14px 18px; text-transform: uppercase; border-bottom: 2px solid var(--border-color); }
+        .data-table td { padding: 14px 18px; font-size: 13.5px; color: var(--text-main); border-bottom: 1px solid var(--border-inline); vertical-align: top; }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover td { background-color: var(--bg-hover); }
+
+        /* Celdas de Clases */
+        .clase-badge { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 6px 10px; border-radius: 6px; color: #166534; font-size: 11px; font-weight: 500; line-height: 1.4; }
+        .clase-aula { display: block; color: #15803d; font-size: 10px; font-weight: 600; margin-top: 3px; }
+
+        /* NUEVOS ESTILOS: HORARIO CONSOLIDADO ESTILO IMAGEN */
+        .horario-consolidado-container { display: flex; flex-direction: column; gap: 12px; }
+        .horario-card { display: flex; align-items: center; background: var(--bg-card); padding: 16px 20px; border-radius: 10px; border: 1px solid var(--border-color); box-shadow: 0 2px 4px rgba(0,0,0,0.02); position: relative; overflow: hidden; }
+        .horario-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+        .horario-card.lunes::before { background-color: #2563eb; }
+        .horario-card.martes::before { background-color: #d97706; }
+        .horario-card.miercoles::before { background-color: #2563eb; }
+        .horario-card.jueves::before { background-color: #7c3aed; }
+        .horario-card.viernes::before { background-color: #10b981; }
+        
+        .horario-time-box { width: 110px; display: flex; flex-direction: column; padding-left: 10px; }
+        .horario-dia { font-weight: 700; font-size: 14px; color: var(--text-muted); }
+        .horario-hora { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+        
+        .horario-info-box { flex-grow: 1; display: flex; align-items: center; justify-content: space-between; padding-left: 20px; }
+        .horario-materia { font-size: 15px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.3px; }
+        [data-theme="dark"] .horario-materia { color: #f8fafc; }
+        .horario-meta { display: flex; gap: 15px; font-size: 12px; color: var(--text-muted); margin-top: 4px; align-items: center; }
+        .horario-codigo { font-size: 12px; font-weight: 700; color: #2563eb; }
+
+        /* NUEVOS ESTILOS: BANDEJA DE ENTRADA MEJORADA */
+        .inbox-container { max-height: 180px; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+        .inbox-msg { padding: 10px 14px; background: var(--bg-hover); border: 1px solid var(--border-color); border-radius: 8px; font-size: 12px; }
+        .inbox-sender { color: #2563eb; font-weight: 600; display: block; margin-bottom: 2px; }
+        .inbox-text { color: var(--text-main); }
+
+        /* Botones de acción limpia */
+        .btn-download-pdf { display: inline-flex; align-items: center; gap: 8px; background: #1e40af; color: white; padding: 9px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 600; text-decoration: none; transition: background 0.2s; }
+        .btn-download-pdf:hover { background: #1e3a8a; }
+        .btn-inscribir { background: #2563eb; color: white; padding: 6px 12px; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+        .btn-inscribir:hover { background: #1d4ed8; }
+        .inscrita-status { color: #059669; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+
+        /* REQUERIMIENTO 1: Items de Tareas y Exámenes */
+        .eval-row { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; border: 1px solid var(--border-color); }
+        .eval-tarea { background-color: #f0fdfa; border-left: 4px solid #0d9488; color: #115e59; }
+        .eval-examen { background-color: #fff7ed; border-left: 4px solid #ea580c; color: #9a3412; }
+        .eval-date { background: #e2e8f0; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; color: #334155; }
+
+        /* REQUERIMIENTO 3: Roadmap Estilo Nodos */
+        .roadmap-list { display: flex; flex-direction: column; gap: 15px; margin-top: 10px; }
+        .roadmap-node { display: flex; align-items: center; justify-content: space-between; padding: 16px; background: var(--bg-hover); border: 1px solid var(--border-color); border-radius: 10px; }
+        .node-info { display: flex; align-items: center; gap: 15px; }
+        .node-counter { width: 32px; height: 32px; border-radius: 50%; background: #2563eb; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; }
+        .btn-danger-link { background: none; border: none; color: #ef4444; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .btn-danger-link:hover { text-decoration: underline; }
+
+        /* Estilos de formulario para correo */
+        .input-select, .input-textarea { width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main); border-radius: 6px; font-size: 13px; margin-top: 5px; margin-bottom: 12px; }
+        .btn-submit-mail { background: #10b981; color: white; padding: 8px 14px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
+        .btn-submit-mail:hover { background: #059669; }
+
+        /* BOTÓN FLOTANTE TEMA CLARO/OSCURO */
+        .theme-toggle-btn { position: fixed; bottom: 25px; right: 25px; width: 48px; height: 48px; background: #1e40af; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.15); z-index: 999; font-size: 18px; transition: transform 0.2s; }
+        .theme-toggle-btn:hover { transform: scale(1.05); background: #1e3a8a; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo-section">
+            <div class="logo-icon">
+                <img src="/static/logo.png" alt="Logo UNEFA" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+            <span class="logo-text">UNEFA</span>
+        </div>
+        
+        <nav class="nav-menu">
+            <ul>
+                <li id="li-dashboard" class="nav-item active"><a onclick="cambiarSeccion('dashboard')"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg> Vista General</a></li>
+                <li id="li-cursos" class="nav-item"><a onclick="cambiarSeccion('cursos')"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg> Mis Cursos</a></li>
+                <li id="li-calendario" class="nav-item"><a onclick="cambiarSeccion('calendario')"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg> Mi Calendario</a></li>
+                <li id="li-calificaciones" class="nav-item"><a onclick="cambiarSeccion('calificaciones')"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Calificaciones</a></li>
+             <div class="sidebar-footer">
+                <a href="/logout" class="btn-logout">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    Cerrar Sesión
+                </a>
+            </div>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <div class="page-title" id="dinamic-title">Panel de Control General</div>
+            <div class="user-profile">
+                <div class="user-meta">
+                    <span class="user-name">{{ session['usuario'] | capitalize }}</span>
+                    <span class="user-role">Pregrado regular</span>
+                </div>
+                <div class="avatar">{{ session['usuario'][0] | upper }}</div>
+            </div>
+        </header>
+
+        <div class="workspace">
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                {% for message in messages %}
+                  <div style="padding:10px; background:#fee2e2; color:#b91c1c; border-radius:8px; margin-bottom:15px; font-size:13px; border:1px solid #fecaca;">
+                    {{ message }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <div id="sec-dashboard" class="tab-section active">
+                <div class="kpi-container">
+                    <div class="kpi-card" onclick="cambiarSeccion('calificaciones')">
+                        <div>
+                            <div class="kpi-title">Notas Aprobadas</div>
+                            <div class="kpi-value">{{ contador_notas }}</div>
+                        </div>
+                        <div class="kpi-icon-box bg-blue-light">📋</div>
+                    </div>
+                    <div class="kpi-card" onclick="cambiarSeccion('calendario')">
+                        <div>
+                            <div class="kpi-title">Matrícula Abierta</div>
+                            <div class="kpi-value">{{ contador_matricula }} Ofertas</div>
+                        </div>
+                        <div class="kpi-icon-box bg-amber-light">📝</div>
+                    </div>
+                    <div class="kpi-card" onclick="document.getElementById('correo-card').scrollIntoView({behavior:'smooth'});">
+                        <div>
+                            <div class="kpi-title">Correo Institucional</div>
+                            <div class="kpi-value">{{ msg_pendientes }} Pend.</div>
+                        </div>
+                        <div class="kpi-icon-box bg-emerald-light">✉</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div>
+                        <div class="content-card">
+                            <div class="card-header">
+                                <span class="card-title">📌 Mi Horario Consolidado</span>
+                                <a href="/descargar-horario" class="btn-download-pdf">📥 Descargar PDF</a>
+                            </div>
+                            <div class="horario-consolidado-container">
+                                {% set dias_semana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'] %}
+                                {% for d in dias_semana %}
+                                    {% set clase_encontrada = false %}
+                                    {% for b in bloques_horas[:5] %}
+                                        {% if matriz_horaria[b][d] and not clase_encontrada %}
+                                            <div class="horario-card {{ d|lower|replace('ércoles','coles') }}">
+                                                <div class="horario-time-box">
+                                                    <span class="horario-dia">{{ d }}</span>
+                                                    <span class="horario-hora">{{ b }}</span>
+                                                </div>
+                                                <div class="horario-info-box">
+                                                    <div>
+                                                        <div class="horario-materia">{{ matriz_horaria[b][d]['materia'] }}</div>
+                                                        <div class="horario-meta">
+                                                            <span>📍 Aula: {{ matriz_horaria[b][d]['aula'] }}</span>
+                                                            {% if matriz_horaria[b][d]['profesor'] %}
+                                                                <span>👤 Prof: {{ matriz_horaria[b][d]['profesor']|capitalize }}</span>
+                                                            {% endif %}
+                                                        </div>
+                                                    </div>
+                                                    {% if matriz_horaria[b][d]['codigo'] %}
+                                                        <span class="horario-codigo">Cod: {{ matriz_horaria[b][d]['codigo'] }}</span>
+                                                    {% else %}
+                                                        <span class="horario-codigo">Cod: {{ d[:3]|upper }}-{{ loop.index }}02</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            {% set clase_encontrada = true %}
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="content-card">
+                            <div class="card-header"><span class="card-title">🔔 Entregas y Exámenes</span></div>
+                            {% if evaluaciones %}
+                                {% for e in evaluaciones %}
+                                    <div class="eval-row {% if e.tipo == 'Examen' %}eval-examen{% else %}eval-tarea{% endif %}">
+                                        <div>
+                                            <strong>{{ e.tipo }}</strong> - <small>{{ e.codigo }}</small><br>
+                                            <span style="font-size:11px;">{{ e.descripcion }}</span>
+                                        </div>
+                                        <span class="eval-date">{{ e.fecha }}</span>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p style="font-size:12px; color:#64748b;">No hay actividades académicas asignadas.</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="content-card" id="correo-card">
+                            <div class="card-header"><span class="card-title">✉ Contactar Docente</span></div>
+                            <form action="/enviar-mensaje" method="POST">
+                                <label style="font-size:12px; font-weight:600;">Destinatario:</label>
+                                <select name="destinatario" class="input-select" required>
+                                    {% for p in profesores %}
+                                        <option value="{{ p }}">{{ p | capitalize }}</option>
+                                    {% endfor %}
+                                </select>
+                                <label style="font-size:12px; font-weight:600;">Mensaje:</label>
+                                <textarea name="mensaje" rows="2" class="input-textarea" required placeholder="Escribe tu duda institucional..."></textarea>
+                                <button type="submit" class="btn-submit-mail">Enviar Mensaje</button>
+                            </form>
+
+                            <h4 style="font-size:13px; margin-top:20px; font-weight:600; color:var(--text-title);">📥 Bandeja de Entrada</h4>
+                            <div class="inbox-container">
+                                {% if mensajes_buzon %}
+                                    {% for m in mensajes_buzon %}
+                                        <div class="inbox-msg" style="position: relative; border-left: 4px solid {% if m.leido == 'No' %}#2563eb{% else %}#cbd5e1{% endif %};">
+                                            <div onclick="toggleMsg('msg-{{ m.idx }}')" style="cursor:pointer;">
+                                                <span class="inbox-sender">De: {{ m.remitente|capitalize }} <small style="color:var(--text-muted); float:right; margin-right:50px;">{{ m.fecha }}</small></span>
+                                                <span id="header-{{ m.idx }}" class="inbox-text" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 80%;">{{ m.mensaje }}</span>
+                                            </div>
+                                            <div id="msg-{{ m.idx }}" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-color); color:var(--text-main); font-size:13px;">
+                                                {{ m.mensaje }}
+                                            </div>
+                                            <a href="/borrar-mensaje/{{ m.idx }}" style="position: absolute; top: 5px; right: 10px; color: #ef4444; text-decoration: none; font-weight: bold; font-size: 10px;">[Borrar]</a>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <p style="font-size:11px; color:var(--text-muted); padding:5px;">No hay mensajes nuevos.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sec-cursos" class="tab-section">
+                <div class="content-card">
+                    <div class="card-header"><span class="card-title">🗺 Roadmap de Formación Profesional</span></div>
+                    <div class="roadmap-list">
+                        {% if inscritas %}
+                            {% for cod in inscritas %}
+                                <div class="roadmap-node">
+                                    <div class="node-info">
+                                        <div class="node-counter">{{ loop.index }}</div>
+                                        <div>
+                                            <strong>{{ cod }}</strong>
+                                            <p style="font-size:12px; color:#64748b;">Asignatura activa en el período actual</p>
+                                        </div>
+                                    </div>
+                                    <form action="/eliminar-materia" method="POST" style="margin:0;">
+                                        <input type="hidden" name="codigo_materia" value="{{ cod }}">
+                                        <button type="submit" class="btn-danger-link">Dar de Baja</button>
+                                    </form>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p style="font-size:13px; color:#64748b;">No registras materias inscritas en el roadmap.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div id="sec-calendario" class="tab-section">
+                <div class="content-card">
+                    <div class="card-header">
+                        <span class="card-title">📅 Mi Calendario Horario Académico</span>
+                        <a href="/descargar-horario" class="btn-download-pdf">🖨 Imprimir Horario</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Horas</th>
+                                    <th>Lunes</th>
+                                    <th>Martes</th>
+                                    <th>Miércoles</th>
+                                    <th>Jueves</th>
+                                    <th>Viernes</th>
+                                    <th>Sábado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for bloque in bloques_horas %}
+                                <tr>
+                                    <td><strong>{{ bloque }}</strong></td>
+                                    {% for dia in ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'] %}
+                                    <td>
+                                        {% if matriz_horaria[bloque][dia] %}
+                                            <div class="clase-badge" style="background:#eff6ff; border-color:#bfdbfe; color:#1e40af;">
+                                                <strong>{{ matriz_horaria[bloque][dia]['materia'] }}</strong><br>
+                                                <small>Prof: {{ matriz_horaria[bloque][dia]['profesor']|capitalize }}</small>
+                                                <span class="clase-aula">🏫 Aula: {{ matriz_horaria[bloque][dia]['aula'] }}</span>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header"><span class="card-title">📝 Oferta Académica Disponible</span></div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Materia</th>
+                                    <th>Docente</th>
+                                    <th>Aula</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in oferta %}
+                                <tr>
+                                    <td><strong>{{ item.codigo }}</strong></td>
+                                    <td>{{ item.materia }}</td>
+                                    <td>{{ item.profesor|capitalize }}</td>
+                                    <td>{{ item.aula }}</td>
+                                    <td>
+                                        {% if item.codigo in inscritas %}
+                                            <span class="inscrita-status">✓ Matriculada</span>
+                                        {% else %}
+                                            <form action="/inscribir-materia" method="POST" style="margin:0;">
+                                                <input type="hidden" name="codigo_materia" value="{{ item.codigo }}">
+                                                <button type="submit" class="btn-inscribir">Matricular</button>
+                                            </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sec-calificaciones" class="tab-section">
+                <div class="content-card">
+                    <div class="card-header"><span class="card-title">📜 Historial de Materias Aprobadas</span></div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Semestre</th>
+                                    <th>Materia</th>
+                                    <th>Nota Final</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if aprobadas_historial %}
+                                    {% for m in aprobadas_historial %}
+                                    <tr>
+                                        <td>Semestre {{ m.semestre }}</td>
+                                        <td><strong>{{ m.materia }}</strong></td>
+                                        <td>{{ m.final }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr><td colspan="3" style="text-align:center;">Aún no posees materias aprobadas en el registro oficial.</td></tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header"><span class="card-title">✍ Calificaciones Detalladas por Cortes (Período Actual)</span></div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Asignatura</th>
+                                    <th>Corte I (25%)</th>
+                                    <th>Corte II (25%)</th>
+                                    <th>Corte III (25%)</th>
+                                    <th>Corte IV (25%)</th>
+                                    <th>Definitiva</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if calificaciones %}
+                                    {% for c in calificaciones %}
+                                    <tr>
+                                        <td><strong>{{ c.materia }}</strong> <br><small style="color:#64748b;">{{ c.codigo }}</small></td>
+                                        <td>{{ c.c1 }} / 20</td>
+                                        <td>{{ c.c2 }} / 20</td>
+                                        <td>{{ c.c3 }} / 20</td>
+                                        <td>{{ c.c4 }} / 20</td>
+                                        <td style="font-weight:700; color:#1e40af;">{{ c.final }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" style="text-align:center; color:#64748b;">No hay notas asentadas por los docentes aún.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <button class="theme-toggle-btn" onclick="toggleTheme()" title="Cambiar Tema">🌓</button>
+
+    <script>
+        function toggleMsg(id) {
+            const el = document.getElementById(id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function cambiarSeccion(targetId) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-menu li').forEach(li => li.classList.remove('active'));
+
+            document.getElementById('sec-' + targetId).classList.add('active');
+            document.getElementById('li-' + targetId).classList.add('active');
+
+            const titulos = {
+                'dashboard': 'Panel de Control General',
+                'cursos': 'Mi Progreso Académico (Roadmap)',
+                'calendario': 'Gestión de Horarios y Matrícula',
+                'calificaciones': 'Asentamiento Continuo de Calificaciones'
+            };
+            document.getElementById('dinamic-title').innerText = titulos[targetId];
+        }
+
+        // CAMBIO REALIZADO: LÓGICA JAVASCRIPT MODO CLARO/OSCURO
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                body.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Cargar tema guardado por el usuario
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+            }
+        });
+    </script>
+</body>
+</html>
